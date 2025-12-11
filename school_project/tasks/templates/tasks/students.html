@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+
+{% block title %}Студенты{% endblock %}
+
+{% block extra_css %}
+<style>
+    .students-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .students-header {
+        padding: 24px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .students-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .search-box {
+        flex: 1;
+        max-width: 300px;
+        margin: 0 16px;
+    }
+
+    .search-box input {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 8px 12px;
+        width: 100%;
+    }
+
+    .add-btn {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .add-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .students-table thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .students-table th {
+        padding: 16px 24px;
+        text-align: left;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .students-table tbody tr {
+        border-bottom: 1px solid #e5e7eb;
+        transition: background-color 0.3s ease;
+    }
+
+    .students-table tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .students-table td {
+        padding: 16px 24px;
+        vertical-align: middle;
+    }
+
+    .student-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .student-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #e5e7eb;
+    }
+
+    .student-avatar-placeholder {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .student-info h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .student-info p {
+        margin: 4px 0 0;
+        font-size: 0.85rem;
+        color: #9ca3af;
+    }
+
+    .email-cell {
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .email-cell:hover {
+        text-decoration: underline;
+    }
+
+    .tag {
+        display: inline-block;
+        background: #dbeafe;
+        color: #0369a1;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .task-cell {
+        max-width: 250px;
+    }
+
+    .task-link {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .task-link:hover {
+        color: #7c3aed;
+    }
+
+    .actions-cell {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        color: #6b7280;
+        text-decoration: none;
+    }
+
+    .action-btn:hover {
+        background: #f3f4f6;
+        color: #1f2937;
+        border-color: #d1d5db;
+    }
+
+    .no-students {
+        text-align: center;
+        padding: 60px 24px;
+        color: #9ca3af;
+    }
+
+    .no-students i {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+
+    .add-form-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        padding: 24px;
+        margin-bottom: 24px;
+        border-top: 4px solid #4f46e5;
+    }
+
+    .add-form-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1f2937;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+
+    .form-group input {
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 16px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin-top: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Форма добавления студента -->
+{% if user.is_staff %}
+<div class="add-form-container">
+    <div class="add-form-title"><i class="bi bi-plus-circle"></i> Добавить студента</div>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" name="username" placeholder="Введите логин" required>
+            </div>
+            <div class="form-group">
+                <label for="first_name">Имя</label>
+                <input type="text" id="first_name" name="first_name" placeholder="Введите имя">
+            </div>
+            <div class="form-group">
+                <label for="last_name">Фамилия</label>
+                <input type="text" id="last_name" name="last_name" placeholder="Введите фамилию">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Введите email">
+            </div>
+            <div class="form-group">
+                <label for="photo"><i class="bi bi-image"></i> Фото профиля</label>
+                <input type="file" id="photo" name="photo" accept="image/*">
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                <i class="bi bi-check-circle"></i> Добавить студента
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<!-- Таблица студентов -->
+<div class="students-container">
+    <div class="students-header">
+        <h2><i class="bi bi-people-fill"></i> Список студентов</h2>
+        <div class="search-box">
+            <input type="text" id="studentSearch" placeholder="🔍 Поиск по имени...">
+        </div>
+        <span style="color: #9ca3af; font-weight: 600;">{{ students|length }} студент{{ students|length|pluralize:"ов,а" }}</span>
+    </div>
+
+    {% if students %}
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Студент</th>
+                    <th style="width: 20%;">Email</th>
+                    <th style="width: 15%;">Статус</th>
+                    <th style="width: 25%;">Текущее задание</th>
+                    <th style="width: 15%;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr class="student-row" data-name="{{ student.user.first_name }} {{ student.user.last_name }}">
+                    <td>
+                        <div class="student-cell">
+                            {% if student.photo %}
+                                <img src="{{ student.photo.url }}" class="student-avatar" alt="{{ student.user.username }}">
+                            {% else %}
+                                <div class="student-avatar-placeholder">
+                                    {{ student.user.first_name|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div class="student-info">
+                                <h6>{{ student.user.first_name }} {{ student.user.last_name }}</h6>
+                                <p>@{{ student.user.username }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if student.user.email %}
+                            <a href="mailto:{{ student.user.email }}" class="email-cell">{{ student.user.email }}</a>
+                        {% else %}
+                            <span style="color: #d1d5db;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student.current_task %}
+                            <span class="tag">
+                                <i class="bi bi-bookmark-fill"></i> В работе
+                            </span>
+                        {% else %}
+                            <span class="tag" style="background: #f3f4f6; color: #6b7280;">
+                                <i class="bi bi-inbox"></i> Свободен
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="task-cell">
+                        {% if student.current_task %}
+                            <a href="{% url 'task_detail' student.current_task.id %}" class="task-link">
+                                <i class="bi bi-check-circle"></i> {{ student.current_task.title|truncatechars:35 }}
+                            </a>
+                        {% else %}
+                            <span style="color: #d1d5db; font-size: 0.9rem;">Нет активных заданий</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{% url 'board' %}" class="action-btn" title="На канбан">
+                                <i class="bi bi-kanban"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="no-students">
+            <div><i class="bi bi-inbox"></i></div>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">Студентов нет</p>
+            <p style="font-size: 0.9rem;">Добавьте первого студента, используя форму выше</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Статистика -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ students|length }}</div>
+        <div class="stat-label">Всего студентов</div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
+        <div class="stat-number">{{ students|length }}</div>
+        <div class="stat-label">Активных</div>
+    </div>
+</div>
+
+<script>
+    // Поиск по студентам
+    document.getElementById('studentSearch').addEventListener('keyup', function(e) {
+        const searchValue = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.student-row');
+        
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name').toLowerCase();
+            if (name.includes(searchValue)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

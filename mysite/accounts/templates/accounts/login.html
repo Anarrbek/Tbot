@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+</head>
+<body>
+
+<div class="container">
+    <div class="character" id="character">
+        <div class="face">
+            <div class="eye left">
+                <div class="pupil"></div>
+            </div>
+            <div class="eye right">
+                <div class="pupil"></div>
+            </div>
+            <div class="mouth" id="mouth"></div>
+        </div>
+    </div>
+
+    <form class="login-box" id="loginForm" onsubmit="return false;">
+        <h2>Вход</h2>
+
+        <input type="email" id="email" placeholder="Email" autocomplete="username">
+        <input type="password" id="password" placeholder="Пароль" autocomplete="current-password">
+
+        <button type="button" id="loginBtn">Войти</button>
+        <p id="msg" class="msg"></p>
+    </form>
+</div>
+
+<script src="{% static 'accounts/js/login.js' %}"></script>
+</body>
+</html>

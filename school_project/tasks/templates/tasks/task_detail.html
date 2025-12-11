@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h1 class="card-title mb-3">{{ task.title }}</h1>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Статус</small>
+                            <span class="badge {% if task.status == 'create' %}bg-secondary{% elif task.status == 'assigned' %}bg-info{% elif task.status == 'done' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                {{ task.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Назначено студенту</small>
+                            {% if task.student %}
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if task.student.photo %}
+                                        <img src="{{ task.student.photo.url }}" class="rounded-circle" width="32" height="32" alt="{{ task.student.user.username }}" style="object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person-circle text-primary"></i>
+                                        </div>
+                                    {% endif %}
+                                    <strong>{{ task.student.user.first_name }} {{ task.student.user.last_name }}</strong>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">Не назначено</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5><i class="bi bi-file-text"></i> Описание</h5>
+                <p class="lead">{{ task.description }}</p>
+
+                <hr>
+
+                <h5><i class="bi bi-info-circle"></i> Информация</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><strong>Создатель:</strong> {{ task.created_by.username }}</li>
+                    <li class="mb-2"><strong>Дата создания:</strong> {{ task.created_at|date:"d.m.Y H:i" }}</li>
+                </ul>
+            </div>
+        </div>
+
+        {% if user.is_staff or user == task.created_by %}
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-sliders"></i> Управление статусом</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'task_done' task.id %}" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Отметить как выполнено
+                    </a>
+                    <a href="{% url 'task_fail' task.id %}" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Отметить как не выполнено
+                    </a>
+                    <a href="{% url 'board' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> На канбан
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-diagram-3"></i> История</h6>
+                <div class="timeline">
+                    <div class="mb-3">
+                        <div class="badge bg-secondary mb-2">Создано</div>
+                        <small class="text-muted d-block">{{ task.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

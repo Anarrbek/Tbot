@@ -1,0 +1,157 @@
+/* базовый */
+body {
+    margin: 0;
+    background: #0d1117;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #e6edf3;
+}
+
+/* контейнер */
+.container {
+    display: flex;
+    gap: 48px;
+    align-items: center;
+}
+
+/* персонаж */
+.character {
+    width: 160px;
+    height: 160px;
+    background: linear-gradient(180deg,#1f6feb,#1558c7);
+    border-radius: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    transition: transform 0.15s ease;
+}
+
+.face {
+    position: relative;
+    width: 110px;
+    height: 110px;
+}
+
+/* глаза */
+.eye {
+    width: 28px;
+    height: 28px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 26px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 -3px 6px rgba(0,0,0,0.08);
+}
+
+.eye.left { left: 14px; }
+.eye.right { right: 14px; }
+
+/* зрачок — реальный элемент */
+.pupil {
+    width: 12px;
+    height: 12px;
+    background: #111;
+    border-radius: 50%;
+    transform: translate(0, 0);
+    transition: transform 0.05s linear;
+}
+
+/* рот */
+.mouth {
+    width: 48px;
+    height: 10px;
+    background: #fff;
+    border-radius: 20px;
+    position: absolute;
+    bottom: 14px;
+    left: 31px;
+    transition: all 0.18s ease;
+}
+
+/* эмоции */
+.mouth.happy {
+    height: 18px;
+    width: 56px;
+    border-radius: 0 0 40px 40px;
+    transform: translateY(2px);
+}
+
+.mouth.sad {
+    height: 10px;
+    width: 48px;
+    border-radius: 20px 20px 0 0;
+    transform: translateY(0) rotate(180deg);
+}
+
+.mouth.neutral {
+    height: 10px;
+    width: 48px;
+    border-radius: 20px;
+    transform: translateY(0) rotate(0);
+}
+
+/* тряска (error) */
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+}
+.shake {
+    animation: shake 0.35s ease;
+}
+
+/* форма */
+.login-box {
+    display: flex;
+    flex-direction: column;
+    width: 290px;
+    gap: 12px;
+}
+
+.login-box h2 {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    color: #e6edf3;
+}
+
+input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: #0f1720;
+    color: #e6edf3;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: rgba(31,111,235,0.9);
+    box-shadow: 0 4px 18px rgba(31,111,235,0.08);
+}
+
+button {
+    padding: 12px;
+    border: none;
+    background: #238636;
+    color: white;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.msg {
+    height: 18px;
+    font-size: 13px;
+    color: #ffb4b4;
+    margin-top: 4px;
+}

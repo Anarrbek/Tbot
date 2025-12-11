@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+
+{% block title %}Канбан{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 24px;
+        padding: 20px;
+    }
+    
+    .kanban-column {
+        background: linear-gradient(to bottom, #f8f9fa, #ffffff);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .kanban-header {
+        padding: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .kanban-header.column-assigned {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+    }
+    
+    .kanban-header.column-done {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .kanban-content {
+        padding: 12px;
+        flex: 1;
+        overflow-y: auto;
+        max-height: 600px;
+    }
+    
+    .kanban-card {
+        background: white;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        cursor: grab;
+        border-left: 4px solid #4f46e5;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+    
+    .kanban-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+    }
+    
+    .kanban-card:active {
+        cursor: grabbing;
+        opacity: 0.8;
+    }
+    
+    .kanban-card a {
+        display: block;
+        color: #1f2937;
+        font-weight: 600;
+        text-decoration: none;
+        margin-bottom: 6px;
+    }
+    
+    .kanban-card a:hover {
+        color: #4f46e5;
+    }
+    
+    .kanban-card .desc {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin: 6px 0 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .student-zone {
+        background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+        border: 2px dashed #93c5fd;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        min-height: 80px;
+    }
+    
+    .student-zone.drop-hover {
+        background: #e0f2fe;
+        border-color: #0891b2;
+        box-shadow: inset 0 0 8px rgba(6, 182, 212, 0.2);
+    }
+    
+    .student-name {
+        font-weight: 600;
+        color: #0891b2;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .student-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #06b6d4;
+    }
+    
+    .student-avatar-placeholder {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 2px solid #06b6d4;
+    }
+    
+    .student-tasks {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .kanban-card.in-student {
+        border-left-color: #06b6d4;
+    }
+    
+    .empty-state {
+        text-align: center;
+        color: #9ca3af;
+        padding: 20px 12px;
+        font-size: 0.9rem;
+    }
+    
+    #debug-box {
+        background: rgba(31, 41, 55, 0.95) !important;
+        border: 1px solid #4f46e5;
+        color: #fff;
+    }
+    
+    @media (max-width: 768px) {
+        .kanban-board {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1><i class="bi bi-kanban"></i> Канбан-доска</h1>
+    {% if user.is_staff %}
+    <a href="{% url 'create_task' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Новое задание
+    </a>
+    {% endif %}
+</div>
+
+<div class="kanban-board">
+    <!-- COLUMN 1: Создано -->
+    <div class="kanban-column">
+        <div class="kanban-header">
+            <i class="bi bi-circle-fill" style="font-size: 8px;"></i>
+            Создано
+        </div>
+        <div class="kanban-content" id="col-create">
+            {% for t in create %}
+                <div class="kanban-card" draggable="true" data-task-id="{{ t.id }}">
+                    <a href="{% url 'task_detail' t.id %}" title="{{ t.title }}">{{ t.title|truncatechars:40 }}</a>
+                    <div class="desc">{{ t.description|truncatechars:50 }}</div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.5;"></i>
+                    <p>Нет заданий</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- COLUMN 2: Назначено -->
+    <div class="kanban-column">
+        <div class="kanban-header column-assigned">
+            <i class="bi bi-person-check-fill"></i>
+            Назначено студентам
+        </div>
+        <div class="kanban-content" id="col-assigned">
+            {% if students %}
+                {% for s in students %}
+                    <div class="student-zone" data-student-id="{{ s.id }}">
+                        <div class="student-name">
+                            {% if s.photo %}
+                                <img src="{{ s.photo.url }}" class="student-avatar" alt="{{ s.user.username }}">
+                            {% else %}
+                                <div class="student-avatar-placeholder">
+                                    {{ s.user.first_name|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div>{{ s.user.first_name }} {{ s.user.last_name }}</div>
+                                <small style="color: #9ca3af; font-weight: 400;">@{{ s.user.username }}</small>
+                            </div>
+                        </div>
+                        <div class="student-tasks">
+                            {% for t in assigned %}
+                                {% if t.student and t.student.id == s.id %}
+                                    <div class="kanban-card in-student" draggable="true" data-task-id="{{ t.id }}">
+                                        <a href="{% url 'task_detail' t.id %}" title="{{ t.title }}">{{ t.title|truncatechars:35 }}</a>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-people" style="font-size: 2rem; opacity: 0.5;"></i>
+                    <p>Нет студентов</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- COLUMN 3: Завершено -->
+    <div class="kanban-column">
+        <div class="kanban-header column-done">
+            <i class="bi bi-check-circle-fill"></i>
+            Завершено
+        </div>
+        <div class="kanban-content" id="col-finished">
+            {% for t in done %}
+                <div class="kanban-card" draggable="true" data-task-id="{{ t.id }}">
+                    <a href="{% url 'task_detail' t.id %}" title="{{ t.title }}">{{ t.title|truncatechars:40 }}</a>
+                    <small class="desc" style="color: #059669; font-weight: 600;">✓ Готово</small>
+                </div>
+            {% endfor %}
+            {% for t in failed %}
+                <div class="kanban-card" draggable="true" data-task-id="{{ t.id }}" style="border-left-color: #ef4444;">
+                    <a href="{% url 'task_detail' t.id %}" title="{{ t.title }}">{{ t.title|truncatechars:40 }}</a>
+                    <small class="desc" style="color: #dc2626; font-weight: 600;">✗ Не выполнено</small>
+                </div>
+            {% endfor %}
+            {% if not done and not failed %}
+                <div class="empty-state">
+                    <i class="bi bi-check2-all" style="font-size: 2rem; opacity: 0.5;"></i>
+                    <p>Нет завершенных</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+let draggedId = null;
+document.addEventListener('dragstart', function(e){
+    const t = e.target.closest('[data-task-id]');
+    if (!t) return;
+    draggedId = t.dataset.taskId;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggedId);
+});
+
+function makeDropzone(el, onDrop){
+    el.addEventListener('dragover', function(e){ 
+        e.preventDefault(); 
+        el.classList.add('drop-hover'); 
+        e.dataTransfer.dropEffect = 'move';
+    });
+    el.addEventListener('dragleave', function(e){ 
+        el.classList.remove('drop-hover'); 
+    });
+    el.addEventListener('drop', function(e){
+        e.preventDefault(); 
+        el.classList.remove('drop-hover');
+        const taskId = e.dataTransfer.getData('text/plain') || draggedId;
+        if (!taskId) return;
+        onDrop(taskId, el);
+    });
+}
+
+function postUpdate(taskId, data){
+    fetch(`{% url 'task_update' 0 %}`.replace('/0/', `/${taskId}/`), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+        },
+        credentials: 'same-origin',
+        body: new URLSearchParams(data)
+    }).then(async (r)=>{
+        let js = {};
+        try { js = await r.json(); } catch(e){ /* ignore */ }
+        if (!r.ok) {
+            const msg = js.error || (`HTTP ${r.status}`);
+            reportDebug('❌ Ошибка: '+msg, js);
+            console.error('Update failed', r.status, js);
+            return;
+        }
+
+        if (js.error) { reportDebug('❌ Ошибка: '+js.error, js); return; }
+
+        const card = document.querySelector(`[data-task-id="${taskId}"]`);
+        if (card) {
+            if (js.student_id) {
+                const dest = document.querySelector(`.student-zone[data-student-id="${js.student_id}"] .student-tasks`);
+                if (dest) dest.appendChild(card);
+            } else if (js.status === 'done' || js.status === 'failed') {
+                document.getElementById('col-finished').appendChild(card);
+            } else if (js.status === 'create') {
+                document.getElementById('col-create').appendChild(card);
+            }
+        }
+
+        reportDebug('✓ Обновлено', js);
+
+    }).catch(err=>{ console.error(err); reportDebug('❌ Сетевая ошибка', err); });
+}
+
+function reportDebug(msg, obj){
+    let box = document.getElementById('debug-box');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'debug-box';
+        box.style.position = 'fixed';
+        box.style.right = '16px';
+        box.style.bottom = '16px';
+        box.style.padding = '12px 16px';
+        box.style.borderRadius = '8px';
+        box.style.maxWidth = '400px';
+        box.style.fontSize = '13px';
+        box.style.zIndex = '10000';
+        document.body.appendChild(box);
+    }
+    const entry = document.createElement('div');
+    entry.style.paddingBottom = '8px';
+    entry.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+    entry.textContent = `${new Date().toLocaleTimeString()}: ${msg}`;
+    if (obj) {
+        const pre = document.createElement('pre');
+        pre.style.whiteSpace = 'pre-wrap';
+        pre.style.margin = '4px 0 0';
+        pre.style.fontSize = '11px';
+        pre.textContent = JSON.stringify(obj, null, 2);
+        entry.appendChild(pre);
+    }
+    box.appendChild(entry);
+    setTimeout(()=>{ if (entry.parentElement) entry.remove(); }, 8000);
+}
+
+document.querySelectorAll('.student-zone').forEach(function(zone){
+    makeDropzone(zone, function(taskId, el){
+        const studentId = el.dataset.studentId;
+        postUpdate(taskId, { student_id: studentId });
+    });
+});
+
+makeDropzone(document.getElementById('col-finished'), function(taskId){
+    postUpdate(taskId, { status: 'done' });
+});
+</script>
+{% endblock %}
